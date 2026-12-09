@@ -13,7 +13,8 @@
         const lgAs=sel?.lga?[sel.lga]:[...new Set([...wards.values()].filter(w=>!sel?.ward||w.ward===sel.ward).map(w=>w.lga))].sort();lgAs.forEach(lga=>groups.set(lga,[0,0,0,0,0]));
         sites.forEach((s,i)=>s.markers.forEach(m=>{if(!SiteScope.includes(m))return;total++;let lgas=[...new Set(m.siteDetails.wards.map(id=>wards.get(id)?.lga).filter(Boolean))];if(sel?.lga)lgas=lgas.filter(lga=>lga===sel.lga);if(!lgas.length&&!sel?.active)lgas=['Outside boundaries'];lgas.forEach(lga=>{if(!groups.has(lga))groups.set(lga,[0,0,0,0,0]);groups.get(lga)[i]++;});}));
         document.getElementById('area-scope').textContent=sel?.active?[sel.lga,sel.ward].filter(Boolean).join(' / '):'All LGAs';
-        table('lga-site-summary',['LGA',...names,'Total'],[...groups].map(([lga,counts])=>[lga,...counts,counts.reduce((a,b)=>a+b,0)]));
+        const entries=[...groups];
+        table('lga-site-summary',['Site type',...entries.map(([lga])=>lga)],[...names.map((name,i)=>[name,...entries.map(([,counts])=>counts[i])]),['Total',...entries.map(([,counts])=>counts.reduce((a,b)=>a+b,0))]]);
         document.getElementById('site-summary-total').textContent=total.toLocaleString()+' community sites';
         const totalArea=catchmentSummary.scopeAreas[key];document.getElementById('scope-area').textContent='Selected boundary area: '+totalArea.toLocaleString(undefined,{maximumFractionDigits:2})+' km²';
         table('scenario-area-summary',['Scenario','Catchment','Gap'],catchmentSummary.scenarios.map(s=>{const a=s.areas[key];return [s.name,a.covered.toFixed(2),a.gap.toFixed(2)];}));
