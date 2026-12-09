@@ -5,8 +5,7 @@
 .area-summary{background:#fff;border:1px solid #c7d5ce;border-radius:6px;box-shadow:0 1px 5px #0003;color:#243832;font:12px/1.3 Arial,sans-serif;width:330px;max-width:calc(100vw - 22px)}
 .area-summary summary{padding:7px 8px;cursor:pointer;font-size:13px;font-weight:bold}
 .area-summary-body{padding:0 8px 8px;max-height:30vh;overflow:auto}
-.area-summary.lga-selected{width:560px}
-.area-summary.lga-selected .summary-columns{display:grid;grid-template-columns:minmax(0,0.65fr) minmax(0,1fr);gap:10px}
+.summary-columns{display:block}
 .summary-columns section{min-width:0}
 .area-summary h3{font-size:12px;margin:9px 0 5px}
 .summary-table-wrap{overflow:auto;max-height:210px}
