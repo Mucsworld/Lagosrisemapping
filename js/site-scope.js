@@ -14,17 +14,13 @@
     function scheduleLabels(){cancelAnimationFrame(frame);frame=requestAnimationFrame(renderLabels);}
     function renderLabels(){
         labels.clearLayers();
-        const zoom=map.getZoom();if(zoom<13)return;
+        if(mapScaleDenominator(map)>15000)return;
         const viewport=map.getBounds(),size=map.getSize(),boxes=[];
-        const thresholds=new Map([...wardBounds].map(([id,b])=>[id,Math.max(13,map.getBoundsZoom(b,false,L.point(50,50)))]));
         [...sources].sort((a,b)=>Number(!!b.health)-Number(!!a.health)).filter(s=>map.hasLayer(s.layer)).forEach(s=>s.markers.forEach(marker=>{
             const meta=marker.siteDetails,point=marker.getLatLng();
             if(!includes(marker)||!meta.label||!viewport.contains(point))return;
-            const relevant=meta.wards.filter(id=>!active||selected.has(id));
-            const minZoom=relevant.length?Math.min(...relevant.map(id=>thresholds.get(id)||15)):15;
-            if(zoom<minZoom)return;
-            const xy=map.latLngToContainerPoint(point),width=Math.min(220,ctx.measureText(meta.label).width+12);
-            const rect={x:xy.x+10,y:xy.y-12,w:width,h:24};
+            const xy=map.latLngToContainerPoint(point),width=Math.min(220,ctx.measureText(meta.label).width+6);
+            const rect={x:xy.x+10,y:xy.y-10,w:width,h:20};
             if(rect.x+rect.w>size.x||rect.y<0||rect.y+rect.h>size.y)return;
             if(boxes.some(b=>rect.x<b.x+b.w+5&&rect.x+rect.w+5>b.x&&rect.y<b.y+b.h+3&&rect.y+rect.h+3>b.y))return;
             boxes.push(rect);

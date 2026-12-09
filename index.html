@@ -43,6 +43,9 @@
         <script src="data/Mengatheringpoints_4.js"></script>
         <script src="data/Markets_5.js"></script>
         <script src="data/Wards.js"></script>
+        <script src="data/CatchmentSummary.js"></script>
+        <script src="js/catchment-scenarios.js"></script>
+        <link rel="stylesheet" href="css/catchments.css">
         <script src="data/HealthFacilities.js"></script>
         <script src="js/health-facilities.js"></script>
         <script src="js/ward-boundaries.js"></script>
@@ -158,7 +161,7 @@
         function setBounds() {
         }
         map.createPane('pane_OpenStreetMap_0');
-        map.getPane('pane_OpenStreetMap_0').style.zIndex = 400;
+        map.getPane('pane_OpenStreetMap_0').style.zIndex = 200;
         var layer_OpenStreetMap_0 = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
             pane: 'pane_OpenStreetMap_0',
             opacity: 1.0,
@@ -723,6 +726,7 @@
         map.addLayer(layer_Markets_5);
         var layer_Wards = createWardBoundaries(map);
         var healthFacilitySources = createHealthFacilities(map);
+        var catchmentLayers = createCatchmentScenarios(map);
         function legendSymbol(style) {
             var r=style.radius,lo=10-r,hi=10+r,shape=style.shape||'circle';
             var geometry=shape==='circle'?'<circle cx="10" cy="10" r="'+r+'"/>':
@@ -730,6 +734,7 @@
             return '<svg class="site-legend-symbol" data-shape="'+shape+'" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" style="vertical-align:middle" fill="'+style.fillColor+'" stroke="'+style.color+'" stroke-width="'+style.weight+'">'+geometry+'</svg> ';
         }
         var overlaysTree = [
+            ...catchmentLayers.tree,
             {label: 'Health facilities', children: healthFacilitySources.map(s=>({label:s.legend,layer:s.layer}))},
             {label: '<svg width="20" height="20" aria-hidden="true" style="vertical-align:middle"><path d="M2 10H18" stroke="#6b3294" stroke-width="3"/></svg> Ward boundaries', layer: layer_Wards},
             {label: legendSymbol(style_Markets_5_0())+'Markets', layer: layer_Markets_5},
@@ -805,5 +810,6 @@
         <link rel="stylesheet" href="css/site-labels.css">
         <script src="js/site-scope.js"></script>
         <script src="js/attribute-studio.js"></script>
+        <script src="js/area-summary.js"></script>
     </body>
 </html>

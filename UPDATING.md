@@ -1,5 +1,13 @@
 # Updating the Lagos RISE map
 
+## Catchment update workflow (9 December 2026)
+
+The latest point importer is the local `prepare_dec09_data.py`. Replace its input path for future community CSV updates and rebuild point files plus SiteDetails.js. Existing health facilities are retained from their supplied source.
+
+Catchments are prepared by `prepare_catchments.py`, which uses the seven scenario GeoPackages and the published ward geometry. It creates clipped web overlays in `data/catchments/` and full-geometry area results in `data/CatchmentSummary.js`. Publish those together. Regenerate them whenever the boundaries or scenarios change; ward IDs in the overlays must match Wards.js. Category fields are PHC and PHCC, respectively. Full methodology is in REVIEW.md.
+
+Preserve `js/catchment-scenarios.js`, `js/area-summary.js`, their styles and the index references. The below-legend tables and all overlays follow the boundary filter. Do not overwrite the customized index with a plain qgis2web export.
+
 ## Current CSV workflow (19 November 2026)
 
 Use the local `prepare_nov19_data.py` script with the five community CSVs and facility CSV. Its source paths and target folder are explicit. Community coordinates use `gps-Latitude`/`gps-Longitude`; facility coordinates use `latitude`/`longitude`. Rebuild the affected point files and `data/SiteDetails.js` together because IDs are assigned by row order. Review the validation report before publishing.

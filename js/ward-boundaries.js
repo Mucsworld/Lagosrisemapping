@@ -28,8 +28,8 @@ function createWardBoundaries(map) {
     }
     function updateLabels(){
         labels.clearLayers();
-        if(map.getZoom()<12 && !ward.value)return;
-        shown.forEach(f=>L.tooltip({pane:'wardLabels',permanent:true,direction:'center',className:'ward-label',interactive:false})
+        if(mapScaleDenominator(map)>100000)return;
+        shown.forEach(f=>L.tooltip({pane:'wardLabels',permanent:true,direction:'center',className:'ward-label',interactive:false,opacity:1})
             .setLatLng(f.properties.label_point).setContent(safeText(f.properties.ward)).addTo(labels));
     }
     function render(zoom){
@@ -44,7 +44,7 @@ function createWardBoundaries(map) {
     control.onAdd=function(){
         const box=L.DomUtil.create('details','ward-filter');
         box.open=window.innerWidth>=650;
-        box.innerHTML='<summary>Ward boundaries</summary><div class="ward-filter-body"><label for="boundary-lga">LGA</label><select id="boundary-lga"></select><label for="boundary-ward">Ward</label><select id="boundary-ward"></select><button type="button" id="boundary-reset">Show all wards and sites</button><div id="boundary-count" role="status"></div><div id="boundary-sites" role="status"></div><small>Filters apply to boundaries, site points and the attribute table. Site labels appear at ward-level zoom.</small></div>';
+        box.innerHTML='<summary>Ward boundaries</summary><div class="ward-filter-body"><label for="boundary-lga">LGA</label><select id="boundary-lga"></select><label for="boundary-ward">Ward</label><select id="boundary-ward"></select><button type="button" id="boundary-reset">Show all wards and sites</button><div id="boundary-count" role="status"></div><div id="boundary-sites" role="status"></div><small>Filters apply to boundaries, scenarios, points and tables. Labels appear at 1:100,000 (wards) and 1:15,000 (sites), or closer.</small></div>';
         lga=box.querySelector('#boundary-lga');ward=box.querySelector('#boundary-ward');count=box.querySelector('#boundary-count');
         options(lga,features.map(f=>f.properties.lga),'All LGAs');
         options(ward,features.map(f=>f.properties.ward),'All wards');
@@ -54,6 +54,8 @@ function createWardBoundaries(map) {
         L.DomEvent.disableClickPropagation(box);L.DomEvent.disableScrollPropagation(box);
         return box;
     };
-    control.addTo(map);labels.addTo(group);render(false);map.on('zoomend',updateLabels);
+    control.addTo(map);labels.addTo(group);render(false);map.on('zoomend moveend resize',updateLabels);
     return group;
 }
+
+
