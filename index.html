@@ -44,6 +44,7 @@
         <script src="data/Markets_5.js"></script>
         <script src="data/Wards.js"></script>
         <script src="data/CatchmentSummary.js"></script>
+        <script src="data/WraSummary.js"></script>
         <script src="js/catchment-scenarios.js"></script>
         <link rel="stylesheet" href="css/catchments.css">
         <script src="data/HealthFacilities.js"></script>
@@ -737,9 +738,9 @@
             ...catchmentLayers.tree,
             {label: 'Health facilities', children: healthFacilitySources.map(s=>({label:s.legend,layer:s.layer}))},
             {label: '<svg width="20" height="20" aria-hidden="true" style="vertical-align:middle"><path d="M2 10H18" stroke="#6b3294" stroke-width="3"/></svg> Ward boundaries', layer: layer_Wards},
+            {label: legendSymbol(style_Womengatheringpoints_3_0())+'Women gathering points', layer: layer_Womengatheringpoints_3},
             {label: legendSymbol(style_Markets_5_0())+'Markets', layer: layer_Markets_5},
             {label: legendSymbol(style_Mengatheringpoints_4_0())+'Men gathering points', layer: layer_Mengatheringpoints_4},
-            {label: legendSymbol(style_Womengatheringpoints_3_0())+'Women gathering points', layer: layer_Womengatheringpoints_3},
             {label: legendSymbol(style_Communityleaderhouses_2_0())+'Community leader houses', layer: layer_Communityleaderhouses_2},
             {label: legendSymbol(style_Motorparks_1_0())+'Motor parks', layer: layer_Motorparks_1},
             {label: "OpenStreetMap", layer: layer_OpenStreetMap_0, radioGroup: 'bm' },

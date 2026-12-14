@@ -1,0 +1,26 @@
+# WRA population calculations — 14 December 2026
+
+Source: the user-specified `NGA_population_v3_0_agesex_f15_49.tif` (females aged 15–49). These are population estimates, displayed as whole numbers; calculations retain full precision.
+
+## Zonal statistics
+
+Ward, LGA and mapped-study-area totals sum valid population raster values whose cell centres fall inside each boundary. The native WGS84 grid is approximately 90 metres; it is not resampled. NoData and negative values are excluded, not replaced with estimated people. Totals therefore describe valid raster coverage. The supplied ward polygons define the study area; they can include water. Raster cells in these wards were checked for overlapping ward assignment: none occurred.
+
+## Coverage and capacity
+
+- Catchment population: WRA within the union of the selected 2 km scenario's polygons. Overlaps count once.
+- Hard-to-reach WRA: WRA inside the selected boundary but outside that scenario's catchment union.
+- For overlapping catchments, each population cell is assigned to the nearest facility **among facilities whose catchments cover that cell**. Distance is straight-line in EPSG:32631; an exact tie uses the lower facility ID. This allocation does not recalculate network travel distances.
+- Capacity is applied once per facility across the mapped study area: **1,123 WRA for PHC**, **4,492 for PHCC**, as agreed with the user. The two scenarios are alternatives, not additive.
+- Facility excess is `max(allocated WRA − capacity, 0)`. Each facility's excess is apportioned to its allocated population cells in proportion to demand. Ward and LGA excess totals sum these apportioned estimates. Capacity is not reset independently for every ward or LGA.
+- Underserved WRA = hard-to-reach WRA + excess WRA. It is a capacity-model estimate, not a count of observed service use.
+
+Secondary/tertiary coverage remains a separate overlay; no capacity assumption was supplied for it, so it is not added to PHC/PHCC capacity or underserved estimates.
+
+Catchment map labels retain the supplied scenario `wra` value for the whole facility catchment, rounded to a whole number. They are not ward-clipped population totals and should not be added together. The population table uses the non-duplicated raster calculation above. Labels show once per facility within the visible boundary selection. Ward labels use the ward zonal total.
+
+Full-precision checks confirm that catchment population plus hard-to-reach WRA equals total WRA in every scope, and that excess never exceeds covered WRA. Independently rounded displayed values may differ by one person when summed.
+
+## Updating
+
+Regenerate `data/WraSummary.js` when the population raster, boundaries, facility positions or catchments change. Recompute `data/CatchmentSummary.js` for geometry changes. Preserve raster provenance and use the same capacity and allocation method unless the assumptions are explicitly changed.

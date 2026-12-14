@@ -29,8 +29,13 @@ function createWardBoundaries(map) {
     function updateLabels(){
         labels.clearLayers();
         if(mapScaleDenominator(map)>100000)return;
-        shown.forEach(f=>L.tooltip({pane:'wardLabels',permanent:true,direction:'center',className:'ward-label',interactive:false,opacity:1})
-            .setLatLng(f.properties.label_point).setContent(safeText(f.properties.ward)).addTo(labels));
+        shown.forEach(f=>{
+            const content=safeText(f.properties.ward),population=document.createElement('strong');
+            population.className='ward-wra';population.textContent=Math.round(wraSummary.scopeTotals['ward:'+f.properties.fid]).toLocaleString()+' WRA';
+            content.append(document.createElement('br'),population);
+            L.tooltip({pane:'wardLabels',permanent:true,direction:'center',className:'ward-label',interactive:false,opacity:1})
+                .setLatLng(f.properties.label_point).setContent(content).addTo(labels);
+        });
     }
     function render(zoom){
         shown=features.filter(f=>(!lga.value||f.properties.lga===lga.value)&&(!ward.value||f.properties.ward===ward.value));
