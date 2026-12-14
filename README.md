@@ -8,7 +8,7 @@ Updated 14 December 2026: **Catchment Area (within 2km distance)** contains mutu
 
 Use the ward panel to filter boundaries, catchments, sites, facilities and tables. The summary below the legend shows community-site counts by LGA and catchment/service-gap area in km² for each complete scenario. Scenario visibility does not change these comparative area figures. See [calculation notes](REVIEW.md).
 
-Ward labels show at approximately 1:100,000 and closer; site/facility labels at 1:15,000 and closer. Ward label backgrounds use the boundary purple at 50% opacity; site label backgrounds are smaller. Overlapping site labels are reduced. Facility colours/labels, Attribute Table Studio, CSV downloads and both basemaps are preserved.
+Ward labels show at approximately 1:100,000 and closer; site/facility labels at 1:5,000 and closer. Ward label backgrounds use the boundary purple at 50% opacity; site label backgrounds are smaller. Overlapping site labels are reduced. Facility colours/labels, Attribute Table Studio, CSV downloads and both basemaps are preserved.
 
 See [update instructions](UPDATING.md).
 

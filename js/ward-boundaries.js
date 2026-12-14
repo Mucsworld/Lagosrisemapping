@@ -49,7 +49,7 @@ function createWardBoundaries(map) {
     control.onAdd=function(){
         const box=L.DomUtil.create('details','ward-filter');
         box.open=window.innerWidth>=650;
-        box.innerHTML='<summary>Ward boundaries</summary><div class="ward-filter-body"><label for="boundary-lga">LGA</label><select id="boundary-lga"></select><label for="boundary-ward">Ward</label><select id="boundary-ward"></select><button type="button" id="boundary-reset">Show all wards and sites</button><div id="boundary-count" role="status"></div><div id="boundary-sites" role="status"></div><small>Filters apply to boundaries, scenarios, points and tables. Labels appear at 1:100,000 (wards) and 1:15,000 (sites), or closer.</small></div>';
+        box.innerHTML='<summary>Ward boundaries</summary><div class="ward-filter-body"><label for="boundary-lga">LGA</label><select id="boundary-lga"></select><label for="boundary-ward">Ward</label><select id="boundary-ward"></select><button type="button" id="boundary-reset">Show all wards and sites</button><div id="boundary-count" role="status"></div><div id="boundary-sites" role="status"></div><small>Filters apply to boundaries, scenarios, points and tables. Labels appear at 1:100,000 (wards) and 1:15,000 (catchment WRA and gaps), and 1:5,000 (sites), or closer.</small></div>';
         lga=box.querySelector('#boundary-lga');ward=box.querySelector('#boundary-ward');count=box.querySelector('#boundary-count');
         options(lga,features.map(f=>f.properties.lga),'All LGAs');
         options(ward,features.map(f=>f.properties.ward),'All wards');

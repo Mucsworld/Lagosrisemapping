@@ -39,7 +39,7 @@ function createCatchmentScenarios(map){
                     .setLatLng([lat,lon]).setContent(el).addTo(s.labels);
             });
         }
-        if(s.family!=='Other'&&scale<=100000){
+        if(s.family!=='Other'&&scale<=15000){
             (gapLabelPoints[s.id]||[]).filter(g=>!selected?.active||ids.has(g.ward_id)).forEach(g=>{
                 const el=document.createElement('span');el.dataset.wardId=g.ward_id;el.textContent='gap-'+Math.round(g.wra).toLocaleString();
                 L.tooltip({permanent:true,direction:'center',className:'ward-gap-label',opacity:1,interactive:false})

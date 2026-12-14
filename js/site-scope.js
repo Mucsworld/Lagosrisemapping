@@ -14,7 +14,7 @@
     function scheduleLabels(){cancelAnimationFrame(frame);frame=requestAnimationFrame(renderLabels);}
     function renderLabels(){
         labels.clearLayers();
-        if(mapScaleDenominator(map)>15000)return;
+        if(mapScaleDenominator(map)>5000)return;
         const viewport=map.getBounds(),size=map.getSize(),boxes=[];
         [...sources].sort((a,b)=>Number(!!b.health)-Number(!!a.health)).filter(s=>map.hasLayer(s.layer)).forEach(s=>s.markers.forEach(marker=>{
             const meta=marker.siteDetails,point=marker.getLatLng();
