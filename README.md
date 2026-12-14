@@ -4,7 +4,7 @@ Public map: https://mucsworld.github.io/Lagosrisemapping/
 
 Updated 9 December 2026: **8,229 community sites** (672 markets, 2,920 men gathering points, 1,112 women gathering points, 3,002 community leader houses, 523 motor parks), plus the existing **356 health facilities**.
 
-Updated 14 December 2026: **Catchment Area (within 2km distance)** contains mutually exclusive PHC (449.2–1,123 WRA) and PHCC (2,246–4,492 WRA) scenarios, classified Below range (light blue), Within range (teal), and Above range (red). Walking scenarios are removed from the map and summaries. Secondary/tertiary 2 km coverage is separate. Catchments have 85% transparency (15% opacity), with Multiply blending. Catchment labels show whole-number WRA from the supplied scenario attributes.
+Updated 14 December 2026: **Catchment Area (within 2km distance)** contains mutually exclusive PHC (449.2–1,123 WRA) and PHCC (2,246–4,492 WRA) scenarios, classified Below range (light blue), Within range (teal), and Above range (red). Walking scenarios are removed from the map and summaries. Secondary/tertiary 2 km coverage is separate. Catchments have 80% transparency (20% opacity), with normal layer and feature blending. Catchment labels show whole-number WRA from the supplied scenario attributes.
 
 Use the ward panel to filter boundaries, catchments, sites, facilities and tables. The summary below the legend shows community-site counts by LGA and catchment/service-gap area in km² for each complete scenario. Scenario visibility does not change these comparative area figures. See [calculation notes](REVIEW.md).
 

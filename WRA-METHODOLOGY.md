@@ -17,7 +17,9 @@ Ward, LGA and mapped-study-area totals sum valid population raster values whose 
 
 Secondary/tertiary coverage remains a separate overlay; no capacity assumption was supplied for it, so it is not added to PHC/PHCC capacity or underserved estimates.
 
-Catchment map labels retain the supplied scenario `wra` value for the whole facility catchment, rounded to a whole number. They are not ward-clipped population totals and should not be added together. The population table uses the non-duplicated raster calculation above. Labels show once per facility within the visible boundary selection. Ward labels use the ward zonal total.
+Catchment map labels retain the supplied scenario `wra` value for the whole facility catchment, rounded to a whole number. They are not ward-clipped population totals and should not be added together. The population table uses the non-duplicated raster calculation above. Labels are attached to their facility coordinates, offset beneath the facility name, at approximately 1:15,000 and closer. A boundary filter shows facility WRA labels only for facilities inside the selected boundary. Ward labels use the ward zonal total.
+
+Ward gap labels show `gap-<WRA>` for the active PHC/PHCC scenario at approximately 1:100,000 and closer. Each value is the entire ward's hard-to-reach WRA, not just the population of the fragment where the label is placed. There is one label per ward with a non-empty gap. Its anchor is an interior point of the largest uncovered polygon, computed from the full-resolution ward minus the scenario catchment union. Wards with gaps but no estimated gap population show `gap-0`; completely covered wards have no gap label. Secondary/tertiary is a separate reference overlay and does not change PHC/PHCC gap definitions.
 
 Full-precision checks confirm that catchment population plus hard-to-reach WRA equals total WRA in every scope, and that excess never exceeds covered WRA. Independently rounded displayed values may differ by one person when summed.
 
