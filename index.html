@@ -27,6 +27,8 @@
         </div>
         <script src="js/qgis2web_expressions.js"></script>
         <script src="js/leaflet.js"></script>
+        <script src="js/leaflet-heat.js"></script>
+        <script src="js/site-density.js"></script>
         <script src="js/L.Control.Layers.Tree.min.js"></script>
         <script src="js/leaflet-svg-shape-markers.min.js"></script>
         <script src="js/leaflet.rotatedMarker.js"></script>
@@ -729,6 +731,7 @@
         var layer_Wards = createWardBoundaries(map);
         var healthFacilitySources = createHealthFacilities(map);
         var catchmentLayers = createCatchmentScenarios(map);
+        var siteDensity = createSiteDensity(map);
         function legendSymbol(style) {
             var r=style.radius,lo=10-r,hi=10+r,shape=style.shape||'circle';
             var geometry=shape==='circle'?'<circle cx="10" cy="10" r="'+r+'"/>':
@@ -736,6 +739,7 @@
             return '<svg class="site-legend-symbol" data-shape="'+shape+'" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" style="vertical-align:middle" fill="'+style.fillColor+'" stroke="'+style.color+'" stroke-width="'+style.weight+'">'+geometry+'</svg> ';
         }
         var overlaysTree = [
+            siteDensity.tree,
             ...catchmentLayers.tree,
             {label: 'Health facilities', children: healthFacilitySources.map(s=>({label:s.legend,layer:s.layer}))},
             {label: '<svg width="20" height="20" aria-hidden="true" style="vertical-align:middle"><path d="M2 10H18" stroke="#6b3294" stroke-width="3"/></svg> Ward boundaries', layer: layer_Wards},

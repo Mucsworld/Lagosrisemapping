@@ -56,7 +56,7 @@ function createCatchmentScenarios(map){
     }
     scenarios.forEach(s=>{
         s.labels=L.layerGroup();
-        const pane='catchment-'+s.id;map.createPane(pane);Object.assign(map.getPane(pane).style,{zIndex:350,opacity:'0.2',mixBlendMode:'normal'});
+        const pane='catchment-'+s.id;map.createPane(pane);Object.assign(map.getPane(pane).style,{zIndex:350,opacity:'0.1',mixBlendMode:'normal'});
         const categories=s.family==='Other'?['Other facilities']:['Below range','Within range','Above range'];
         categories.forEach(category=>{
             const layer=L.geoJSON(null,{pane,renderer:L.svg({pane}),style:{color:colors[category],weight:0.5,opacity:1,fillColor:colors[category],fillOpacity:1,className:'catchment-feature'},onEachFeature(f,polygon){
