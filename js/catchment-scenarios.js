@@ -6,6 +6,8 @@ function createCatchmentScenarios(map){
     const colors={'Below range':'#9fcad5','Within range':'#278776','Above range':'#bd3554','Other facilities':'#9fcad5'};
     const scenarios=catchmentSummary.scenarios.filter(info=>info.mode==='2km').map(info=>({...info,layers:new Map(),data:null,promise:null}));
     const facilities=new Map(json_HealthFacilities.features.map(f=>[Number(f.properties.fid),f]));
+    const largeLgas=new Set(['Ikorodu','Alimosho','Ibeju Lekki','Badagry','Eti Osa','Ojo']);
+    const largeLgaWards=new Set(json_Wards.features.filter(f=>largeLgas.has(f.properties.lga)).map(f=>f.properties.fid));
     const status=L.control({position:'bottomright'});let statusEl;
     status.onAdd=()=>{statusEl=L.DomUtil.create('div','catchment-status');statusEl.hidden=true;return statusEl;};status.addTo(map);
     const pending=new Set(),failed=new Set();
@@ -39,10 +41,11 @@ function createCatchmentScenarios(map){
                     .setLatLng([lat,lon]).setContent(el).addTo(s.labels);
             });
         }
-        if(s.family!=='Other'&&scale<=15000){
+        if(s.family!=='Other'&&scale<=18000){
             (gapLabelPoints[s.id]||[]).filter(g=>!selected?.active||ids.has(g.ward_id)).forEach(g=>{
-                const el=document.createElement('span');el.dataset.wardId=g.ward_id;el.textContent='gap-'+Math.round(g.wra).toLocaleString();
-                L.tooltip({permanent:true,direction:'center',className:'ward-gap-label',opacity:1,interactive:false})
+                const large=largeLgaWards.has(g.ward_id);if(scale>(large?18000:15000))return;
+                const el=document.createElement('span');el.dataset.wardId=g.ward_id;el.textContent='gap-'+Math.round(g.wra).toLocaleString()+' WRA';
+                L.tooltip({permanent:true,direction:'center',className:'ward-gap-label'+(large?' large-lga-gap-label':''),opacity:1,interactive:false})
                     .setLatLng(g.point).setContent(el).addTo(s.labels);
             });
         }
@@ -56,7 +59,7 @@ function createCatchmentScenarios(map){
     }
     scenarios.forEach(s=>{
         s.labels=L.layerGroup();
-        const pane='catchment-'+s.id;map.createPane(pane);Object.assign(map.getPane(pane).style,{zIndex:350,opacity:'0.1',mixBlendMode:'normal'});
+        const pane='catchment-'+s.id;map.createPane(pane);Object.assign(map.getPane(pane).style,{zIndex:350,opacity:'0.8',mixBlendMode:'normal'});
         const categories=s.family==='Other'?['Other facilities']:['Below range','Within range','Above range'];
         categories.forEach(category=>{
             const layer=L.geoJSON(null,{pane,renderer:L.svg({pane}),style:{color:colors[category],weight:0.5,opacity:1,fillColor:colors[category],fillOpacity:1,className:'catchment-feature'},onEachFeature(f,polygon){

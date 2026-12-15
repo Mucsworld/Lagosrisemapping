@@ -7,7 +7,7 @@
     function cell(row,value,header=false){const el=document.createElement(header?'th':'td');el.textContent=value;if(header)el.scope='col';row.append(el);}
     function table(id,headers,rows){const t=document.getElementById(id),head=document.createElement('thead'),body=document.createElement('tbody'),tr=document.createElement('tr');headers.forEach(h=>cell(tr,h,true));head.append(tr);rows.forEach(values=>{const r=document.createElement('tr');values.forEach(v=>cell(r,v));body.append(r);});t.replaceChildren(head,body);}
     function scopeKey(sel){if(sel?.ward){return sel.lga?'ward:'+sel.ids[0]:'name:'+sel.ward;}return sel?.lga?'lga:'+sel.lga:'all';}
-    const activeScenarios=()=>catchmentLayers.scenarios.filter(s=>map.hasLayer(s.group));
+    const activeScenarios=()=>catchmentLayers.scenarios.filter(s=>s.family!=='Other'&&map.hasLayer(s.group));
     const populationSection=document.createElement('div');
     populationSection.innerHTML='<h3 id="wra-heading">WRA population</h3><div class="summary-table-wrap"><table id="wra-summary"></table></div>';
     panel.querySelector('.catchment-column').append(populationSection);

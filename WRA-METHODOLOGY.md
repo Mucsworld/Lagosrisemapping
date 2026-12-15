@@ -25,4 +25,6 @@ Full-precision checks confirm that catchment population plus hard-to-reach WRA e
 
 ## Updating
 
+Display update: gap labels now end with `WRA`. Wards in Ikorodu, Alimosho, Ibeju Lekki, Badagry, Eti Osa and Ojo use a 1:18,000-or-closer threshold, 14-pixel text and yellow backgrounds. Other wards retain 1:15,000 and their existing style. This is determined per ward, including when viewing All LGAs. The area and population summary tables now include only the selected PHC/PHCC scenario; secondary/tertiary remains a separate map overlay. All catchments use 80% opacity (20% transparency) and normal layer/feature blending.
+
 Regenerate `data/WraSummary.js` when the population raster, boundaries, facility positions or catchments change. Recompute `data/CatchmentSummary.js` for geometry changes. Preserve raster provenance and use the same capacity and allocation method unless the assumptions are explicitly changed.

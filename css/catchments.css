@@ -3,6 +3,7 @@
 .catchment-wra-label:before{display:none}
 .ward-gap-label{font:700 11px Arial,sans-serif;color:#70204a;background:#ffffffdf;border:1px solid #70204a66;padding:1px 3px;box-shadow:none}
 .ward-gap-label:before{display:none}
+.ward-gap-label.large-lga-gap-label{font-size:14px;background:#ffeb3b;color:#3b2340;padding:3px 5px;border-color:#9b851a}
 .catchment-key{display:inline-block;width:14px;height:14px;border:1px solid #6665;vertical-align:middle;margin-right:4px}
 .catchment-status{padding:6px 10px;background:#fff;color:#174c3c;border-radius:4px;font:13px Arial,sans-serif}
 .catchment-status[hidden]{display:none}
