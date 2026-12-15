@@ -38,6 +38,11 @@
     function rebuildFilters(){
         let candidates=source.rows.filter(inScope);
         filters.forEach((select,i)=>{
+            if(i<2){
+                const boundary=$('boundary-'+filterIds[i]);
+                select.replaceChildren(...Array.from(boundary.options,o=>new Option(o.text,o.value)));
+                select.value=boundary.value;return;
+            }
             const previous=select.value, values=new Map();
             candidates.forEach(row=>{const value=text(row.p[filterIds[i]]).trim();if(value)values.set(norm(value),value);});
             select.replaceChildren(new Option('All '+(i===0?'LGAs':i===1?'wards':'communities'),''));
@@ -49,9 +54,9 @@
     function refresh(resetPage=true){
         if(resetPage)page=0;
         const query=norm(search.value);
-        filtered=source.rows.filter(row=>inScope(row)&&filters.every((select,i)=>!select.value||norm(row.p[filterIds[i]])===select.value)&&(!query||Object.values(row.p).some(value=>norm(value).includes(query))));
+        filtered=source.rows.filter(row=>inScope(row)&&filters.every((select,i)=>i<2||!select.value||norm(row.p[filterIds[i]])===select.value)&&(!query||Object.values(row.p).some(value=>norm(value).includes(query))));
         const area=window.boundarySelection;
-        scopeNote.textContent=area?.active?'Boundary area: '+[area.lga,area.ward].filter(Boolean).join(' / ')+' · Table filters narrow this area further.':'Boundary area: all sites';
+        scopeNote.textContent=(area?.active?'Boundary area: '+[area.lga,area.ward].filter(Boolean).join(' / '):'Boundary area: all sites')+' · LGA and ward filters apply to the map and summaries. Search and community narrow this table only.';
         if(sortKey)filtered.sort((a,b)=>direction*collator.compare(text(a.p[sortKey]),text(b.p[sortKey]))||a.index-b.index);
         page=Math.max(0,Math.min(page,Math.ceil(filtered.length/pageSize)-1));
         render();
@@ -78,8 +83,11 @@
     }
     function selectSource(){source=sources[Number(layerSelect.value)];selected=null;page=0;sortKey='';direction=1;search.value='';filters.forEach(s=>s.value='');if(selectionRing){map.removeLayer(selectionRing);selectionRing=null;}const keys=[...new Set(source.rows.flatMap(row=>Object.keys(row.p)))];columns=[source.nameField,...keys.filter(k=>k!==source.nameField)];rebuildFilters();refresh();}
     layerSelect.onchange=selectSource;search.oninput=()=>refresh();
-    filters.forEach((select,i)=>select.onchange=()=>{filters.slice(i+1).forEach(s=>s.value='');rebuildFilters();refresh();});
-    $('studio-reset').onclick=()=>{search.value='';filters.forEach(s=>s.value='');rebuildFilters();refresh();};
+    filters.forEach((select,i)=>select.onchange=()=>{
+        if(i<2){const boundary=$('boundary-'+filterIds[i]);boundary.value=select.value;boundary.dispatchEvent(new Event('change'));return;}
+        rebuildFilters();refresh();
+    });
+    $('studio-reset').onclick=()=>{search.value='';filters.forEach(s=>s.value='');$('boundary-reset').click();};
     $('studio-prev').onclick=()=>{page--;refresh(false);};$('studio-next').onclick=()=>{page++;refresh(false);};
     function csvCell(value){let str=text(value);if(/^[\s]*[=+\-@]/.test(str)||/^[\t\r\n]/.test(str))str="'"+str;return '"'+str.replace(/"/g,'""')+'"';}
     $('studio-csv').onclick=()=>{const csv='\ufeff'+[columns.map(title),...filtered.map(row=>columns.map(key=>row.p[key]))].map(row=>row.map(csvCell).join(',')).join('\r\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='lagos-rise-'+source.name.toLowerCase().replace(/\s+/g,'-')+'-filtered.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);};
