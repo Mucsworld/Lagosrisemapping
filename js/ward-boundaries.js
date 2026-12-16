@@ -8,14 +8,61 @@ function createWardBoundaries(map) {
     map.getPane('wardLabels').style.pointerEvents = 'none';
     const labels=L.layerGroup(), group=L.layerGroup().addTo(map);
     const safeText=value=>{const el=document.createElement('span');el.textContent=value;return el;};
+    const hover=L.DomUtil.create('div','ward-hover',map.getContainer());
+    hover.hidden=true;
+    let current=null, pinned=null;
+    function card(p){
+        const key='ward:'+p.fid;
+        const scenario=window.catchmentLayers?.scenarios.find(s=>s.family!=='Other'&&map.hasLayer(s.group));
+        const box=document.createElement('div');box.className='ward-stats';
+        const title=document.createElement('strong');title.textContent=p.ward+' · '+p.lga+' LGA';box.append(title);
+        function row(name,value){
+            const line=document.createElement('div');
+            line.append(safeText(name),safeText(value));box.append(line);
+        }
+        row('Ward area',catchmentSummary.scopeAreas[key].toFixed(2)+' km²');
+        if(scenario){
+            const area=scenario.areas[key];
+            row('Catchment / service gap (km²)',scenario.family+' · 2 km');
+            row('Catchment',area.covered.toFixed(2));
+            row('Service gap',area.gap.toFixed(2));
+        }
+        row('WRA population',scenario?.family||'');
+        const whole=n=>Math.round(n).toLocaleString('en-NG');
+        row('Total WRA',whole(wraSummary.scopeTotals[key]));
+        if(scenario){
+            const v=wraSummary.scenarios[scenario.id].scopes[key];
+            for(const [label,field] of [['Catchment population','covered'],['Hard-to-reach WRA','gap'],['Excess WRA','excess'],['Underserved WRA','underserved']])row(label,whole(v[field]));
+        }else box.append(safeText('Select PHC or PHCC to see coverage.'));
+        return box;
+    }
+    function hide(){current=null;hover.hidden=true;}
+    function preview(e){
+        if(pinned||e.originalEvent?.buttons||e.originalEvent?.sourceCapabilities?.firesTouchEvents)return;
+        if(current!==e.target){
+            current=e.target;hover.replaceChildren(card(current.feature.properties));hover.hidden=false;
+        }
+        const {x,y}=e.containerPoint,size=map.getSize();
+        const left=x+hover.offsetWidth+24<size.x?x+14:x-hover.offsetWidth-14;
+        hover.style.left=Math.max(4,left)+'px';
+        hover.style.top=Math.max(4,Math.min(y-32,size.y-hover.offsetHeight-6))+'px';
+    }
+    map.on('movestart boundaryfilterchange popupopen',hide);
+    map.getContainer().addEventListener('mouseleave',hide);
+    map.on('layeradd layerremove',e=>{
+        if(!window.catchmentLayers?.scenarios.some(s=>s.group===e.layer))return;
+        hide();
+        if(pinned)pinned.setPopupContent(card(pinned.feature.properties));
+    });
     const polygons=L.geoJSON(null,{
         pane:'wardBoundaries',
         style:{color:'#6b3294',weight:3,opacity:0.9,fillColor:'#af82cf',fillOpacity:0.06},
         onEachFeature(feature,layer){
-            const content=document.createElement('div');
-            const title=document.createElement('strong');title.textContent=feature.properties.ward;
-            content.append(title,document.createElement('br'),safeText('LGA: '+feature.properties.lga));
-            layer.bindPopup(content);
+            layer.bindPopup(()=>card(feature.properties),{maxWidth:285,maxHeight:300});
+            layer.on('mouseover mousemove',preview);
+            layer.on('mouseout remove',hide);
+            layer.on('popupopen',()=>{pinned=layer;hide();});
+            layer.on('popupclose',()=>{if(pinned===layer)pinned=null;});
         }
     }).addTo(group);
     const control=L.control({position:'topleft'});
