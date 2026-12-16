@@ -16,8 +16,9 @@ function createWardBoundaries(map) {
         const scenario=window.catchmentLayers?.scenarios.find(s=>s.family!=='Other'&&map.hasLayer(s.group));
         const box=document.createElement('div');box.className='ward-stats';
         const title=document.createElement('strong');title.textContent=p.ward+' · '+p.lga+' LGA';box.append(title);
-        function row(name,value){
+        function row(name,value,field){
             const line=document.createElement('div');
+            if(field)line.dataset.wra=field;
             line.append(safeText(name),safeText(value));box.append(line);
         }
         row('Ward area',catchmentSummary.scopeAreas[key].toFixed(2)+' km²');
@@ -32,7 +33,7 @@ function createWardBoundaries(map) {
         row('Total WRA',whole(wraSummary.scopeTotals[key]));
         if(scenario){
             const v=wraSummary.scenarios[scenario.id].scopes[key];
-            for(const [label,field] of [['Catchment population','covered'],['Hard-to-reach WRA','gap'],['Excess WRA','excess'],['Underserved WRA','underserved']])row(label,whole(v[field]));
+            for(const [label,field] of [['Catchment population','covered'],['Hard-to-reach WRA','gap'],['Excess WRA','excess'],['Underserved WRA','underserved']])row(label,whole(v[field]),field);
         }else box.append(safeText('Select PHC or PHCC to see coverage.'));
         return box;
     }
@@ -77,9 +78,7 @@ function createWardBoundaries(map) {
         labels.clearLayers();
         if(mapScaleDenominator(map)>100000)return;
         shown.forEach(f=>{
-            const content=safeText(f.properties.ward),population=document.createElement('strong');
-            population.className='ward-wra';population.textContent=Math.round(wraSummary.scopeTotals['ward:'+f.properties.fid]).toLocaleString()+' WRA';
-            content.append(document.createElement('br'),population);
+            const content=safeText(f.properties.ward);
             L.tooltip({pane:'wardLabels',permanent:true,direction:'center',className:'ward-label',interactive:false,opacity:1})
                 .setLatLng(f.properties.label_point).setContent(content).addTo(labels);
         });

@@ -18,6 +18,9 @@
         [['Catchment population','covered'],['Hard-to-reach WRA','gap'],['Excess WRA','excess'],['Underserved WRA','underserved']].forEach(([name,field])=>rows.push([name,...selected.map(s=>whole(wraSummary.scenarios[s.id].scopes[key][field]))]));
         document.getElementById('wra-heading').textContent=selected.length?'WRA population · selected scenarios':'WRA population · select a scenario';
         table('wra-summary',selected.length?['Population measure',...selected.map(s=>s.family==='Other'?'Secondary / tertiary':s.family)]:['Population measure','WRA'],selected.length?rows:[['Total WRA',whole(wraSummary.scopeTotals[key])]]);
+        if(selected.length)['covered','gap','excess','underserved'].forEach((field,i)=>{
+            document.querySelector('#wra-summary tbody').rows[i+1].dataset.wra=field;
+        });
     }
     function render(){
         const sel=window.boundarySelection,key=scopeKey(sel),groups=new Map();let total=0;

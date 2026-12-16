@@ -12,6 +12,9 @@
 .ward-stats>div{display:flex;justify-content:space-between;gap:6px;border-bottom:1px solid #deebe5;padding:3px 4px}
 .ward-stats>div span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
 .ward-stats>div:nth-child(3),.ward-stats>div:nth-child(6){background:#eaf1ed;font-weight:bold;margin-top:5px}
-.ward-label .ward-wra{color:#fff2a6;font-weight:800;text-shadow:0 1px 2px #251035;white-space:nowrap}
+[data-wra="covered"]{background-color:#bcebc8}
+[data-wra="gap"]{background-color:#fff09b}
+[data-wra="excess"]{background-color:#bddfff}
+[data-wra="underserved"]{background-color:#ffcaca}
 .studio-open .ward-filter-body{max-height:22vh}
 @media(max-width:650px){.ward-filter{width:170px}.ward-filter-body{max-height:27vh}.studio-open .ward-filter-body{max-height:16vh}}
