@@ -4,7 +4,7 @@ function mapScaleDenominator(map){
 }
 function createCatchmentScenarios(map){
     const colors={'Below range':'#9fcad5','Within range':'#278776','Above range':'#bd3554','Other facilities':'#9fcad5'};
-    const scenarios=catchmentSummary.scenarios.filter(info=>info.mode==='2km').map(info=>({...info,layers:new Map(),data:null,promise:null}));
+    const scenarios=catchmentSummary.scenarios.filter(info=>info.mode==='2km'&&info.family!=='PHC').map(info=>({...info,layers:new Map(),data:null,promise:null}));
     const facilities=new Map(json_HealthFacilities.features.map(f=>[Number(f.properties.fid),f]));
     const largeLgas=new Set(['Ikorodu','Alimosho','Ibeju Lekki','Badagry','Eti Osa','Ojo']);
     const largeLgaWards=new Set(json_Wards.features.filter(f=>largeLgas.has(f.properties.lga)).map(f=>f.properties.fid));
@@ -69,21 +69,16 @@ function createCatchmentScenarios(map){
         });
         s.group=L.layerGroup([...s.layers.values(),s.labels]);
     });
-    const noScenario=L.layerGroup();
     map.on('layeradd',e=>{
-        if(e.layer===noScenario){scenarios.filter(s=>s.family!=='Other').forEach(s=>map.removeLayer(s.group));return;}
-        const chosen=scenarios.find(s=>s.group===e.layer&&s.family!=='Other');
-        if(chosen){map.removeLayer(noScenario);scenarios.filter(s=>s.family!=='Other'&&s!==chosen).forEach(s=>map.removeLayer(s.group));}
         const added=scenarios.find(s=>s.group===e.layer);if(added)updateLabels(added);
     });
     map.on('layeradd',e=>{const s=scenarios.find(s=>[...s.layers.values()].includes(e.layer));if(s)load(s);});
     map.on('layerremove',e=>{const s=scenarios.find(s=>[...s.layers.values()].includes(e.layer));if(s)e.layer.clearLayers();});
     map.on('boundaryfilterchange',()=>scenarios.forEach(show));
     map.on('zoomend moveend resize sitescopechange',()=>scenarios.forEach(updateLabels));
-    function node(s){const result={label:'<span data-scenario-choice="'+s.id+'">'+(s.family==='Other'?s.name:s.family+' scenario · '+(s.family==='PHC'?'449.2–1,123':'2,246–4,492')+' WRA')+'</span>',layer:s.group,collapsed:true,children:[...s.layers].map(([cat])=>({label:'<span class="catchment-key" data-scenario="'+s.id+'" style="background:'+colors[cat]+'"></span> '+cat}))};if(s.family!=='Other')result.radioGroup='catchment-scenario';return result;}
-    const tree=[{label:'Catchment Area (within 2km distance)',collapsed:true,children:scenarios.filter(s=>s.family!=='Other').sort((a,b)=>a.family.localeCompare(b.family)).map(node)}];
-    tree.push({label:'Hide PHC / PHCC scenarios',layer:noScenario,radioGroup:'catchment-scenario'});
+    function node(s){const result={label:'<span data-scenario-choice="'+s.id+'">'+(s.family==='Other'?s.name:s.family+' scenario · '+'2,246–4,492'+' WRA')+'</span>',layer:s.group,collapsed:true,children:[...s.layers].map(([cat])=>({label:'<span class="catchment-key" data-scenario="'+s.id+'" style="background:'+colors[cat]+'"></span> '+cat}))};return result;}
+    const tree=[{label:'Catchment Area (within 2km distance)',collapsed:false,children:scenarios.filter(s=>s.family!=='Other').sort((a,b)=>a.family.localeCompare(b.family)).map(node)}];
     tree.push(node(scenarios.find(s=>s.family==='Other')));
-    scenarios.filter(s=>s.id==='phc_2km'||s.id==='secondary_2km').forEach(s=>s.group.addTo(map));
+    scenarios.filter(s=>s.id==='phcc_2km'||s.id==='secondary_2km').forEach(s=>s.group.addTo(map));
     return {tree,scenarios,ready:()=>Promise.all(scenarios.map(s=>s.promise).filter(Boolean))};
 }

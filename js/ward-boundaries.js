@@ -1,3 +1,7 @@
+function countHealthFacilities(ids){
+    const selected=ids && new Set(ids);
+    return json_HealthFacilities.features.filter(f=>!selected||json_SiteDetails.HealthFacilities[f.properties.fid].wards.some(id=>selected.has(id))).length;
+}
 /* Boundary selection also scopes site markers and the attribute table. */
 function createWardBoundaries(map) {
     'use strict';
@@ -33,8 +37,9 @@ function createWardBoundaries(map) {
         row('Total WRA',whole(wraSummary.scopeTotals[key]));
         if(scenario){
             const v=wraSummary.scenarios[scenario.id].scopes[key];
-            for(const [label,field] of [['Catchment population','covered'],['Hard-to-reach WRA','gap'],['Excess WRA','excess'],['Underserved WRA','underserved']])row(label,whole(v[field]),field);
-        }else box.append(safeText('Select PHC or PHCC to see coverage.'));
+            for(const [label,field] of [['Catchment population WRA','covered'],['Service-Gap Pop WRA','gap'],['Excess WRA','excess'],['Underserved WRA','underserved']])row(label,whole(v[field]),field);
+        }else box.append(safeText('Select PHCC to see coverage.'));
+        row('Health facilities',countHealthFacilities([p.fid]).toLocaleString());
         return box;
     }
     function hide(){current=null;hover.hidden=true;}

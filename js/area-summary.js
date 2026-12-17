@@ -3,7 +3,7 @@
     const names=['Markets','Men','Women','Leaders','Motor parks'];
     const sites=SiteScope.sources.filter(s=>!s.health);
     const control=L.control({position:'topright'});let panel;
-    control.onAdd=()=>{panel=L.DomUtil.create('details','area-summary');panel.open=innerWidth>=650;panel.innerHTML='<summary>Sites and catchment areas</summary><div class="area-summary-body"><strong id="area-scope"></strong><div id="area-scale"></div><div class="summary-columns"><section class="sites-column"><h3>Identified community sites</h3><div class="summary-table-wrap"><table id="lga-site-summary"></table></div><p id="site-summary-total"></p></section><section class="catchment-column"><h3>Catchment / service gap (km²)</h3><div id="scope-area"></div><div class="summary-table-wrap"><table id="scenario-area-summary"></table></div></section></div></div>';L.DomEvent.disableClickPropagation(panel);L.DomEvent.disableScrollPropagation(panel);return panel;};control.addTo(map);
+    control.onAdd=()=>{panel=L.DomUtil.create('details','area-summary');panel.open=innerWidth>=650;panel.innerHTML='<summary>Sites and catchment areas</summary><div class="area-summary-body"><strong id="area-scope"></strong><div id="facility-total" style="font-weight:bold"></div><div id="area-scale"></div><div class="summary-columns"><section class="sites-column"><h3>Identified community sites</h3><div class="summary-table-wrap"><table id="lga-site-summary"></table></div><p id="site-summary-total"></p></section><section class="catchment-column"><h3>Catchment / service gap (km²)</h3><div id="scope-area"></div><div class="summary-table-wrap"><table id="scenario-area-summary"></table></div></section></div></div>';L.DomEvent.disableClickPropagation(panel);L.DomEvent.disableScrollPropagation(panel);return panel;};control.addTo(map);
     function cell(row,value,header=false){const el=document.createElement(header?'th':'td');el.textContent=value;if(header)el.scope='col';row.append(el);}
     function table(id,headers,rows){const t=document.getElementById(id),head=document.createElement('thead'),body=document.createElement('tbody'),tr=document.createElement('tr');headers.forEach(h=>cell(tr,h,true));head.append(tr);rows.forEach(values=>{const r=document.createElement('tr');values.forEach(v=>cell(r,v));body.append(r);});t.replaceChildren(head,body);}
     function scopeKey(sel){if(sel?.ward){return sel.lga?'ward:'+sel.ids[0]:'name:'+sel.ward;}return sel?.lga?'lga:'+sel.lga:'all';}
@@ -15,8 +15,8 @@
         const key=scopeKey(window.boundarySelection);
         const selected=activeScenarios(),whole=n=>n==null?'—':Math.round(n).toLocaleString();
         const rows=[['Total WRA',...selected.map(()=>whole(wraSummary.scopeTotals[key]))]];
-        [['Catchment population','covered'],['Hard-to-reach WRA','gap'],['Excess WRA','excess'],['Underserved WRA','underserved']].forEach(([name,field])=>rows.push([name,...selected.map(s=>whole(wraSummary.scenarios[s.id].scopes[key][field]))]));
-        document.getElementById('wra-heading').textContent=selected.length?'WRA population · selected scenarios':'WRA population · select a scenario';
+        [['Catchment population WRA','covered'],['Service-Gap Pop WRA','gap'],['Excess WRA','excess'],['Underserved WRA','underserved']].forEach(([name,field])=>rows.push([name,...selected.map(s=>whole(wraSummary.scenarios[s.id].scopes[key][field]))]));
+        document.getElementById('wra-heading').textContent=selected.length?'WRA population · PHCC':'WRA population · select PHCC';
         table('wra-summary',selected.length?['Population measure',...selected.map(s=>s.family==='Other'?'Secondary / tertiary':s.family)]:['Population measure','WRA'],selected.length?rows:[['Total WRA',whole(wraSummary.scopeTotals[key])]]);
         if(selected.length)['covered','gap','excess','underserved'].forEach((field,i)=>{
             document.querySelector('#wra-summary tbody').rows[i+1].dataset.wra=field;
@@ -29,6 +29,7 @@
         const selectedIds=new Set(sel?.ids||[]);
         sites.forEach((s,i)=>s.markers.forEach(m=>{if(sel?.active&&!m.siteDetails.wards.some(id=>selectedIds.has(id)))return;total++;let lgas=[...new Set(m.siteDetails.wards.filter(id=>!sel?.active||selectedIds.has(id)).map(id=>wards.get(id)?.lga).filter(Boolean))];if(sel?.lga)lgas=lgas.filter(lga=>lga===sel.lga);if(!lgas.length&&!sel?.active)lgas=['Outside boundaries'];lgas.forEach(lga=>{if(!groups.has(lga))groups.set(lga,[0,0,0,0,0]);groups.get(lga)[i]++;});}));
         document.getElementById('area-scope').textContent=sel?.active?[sel.lga,sel.ward].filter(Boolean).join(' / '):'All LGAs';
+        document.getElementById('facility-total').textContent='Health facilities: '+countHealthFacilities(sel?.active?sel.ids:null).toLocaleString();
         const entries=[...groups];
         table('lga-site-summary',['Site type',...entries.map(([lga])=>lga)],[...names.map((name,i)=>[name,...entries.map(([,counts])=>counts[i])]),['Total',...entries.map(([,counts])=>counts.reduce((a,b)=>a+b,0))]]);
         document.getElementById('site-summary-total').textContent=total.toLocaleString()+' community sites';
