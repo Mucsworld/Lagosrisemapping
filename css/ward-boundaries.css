@@ -18,3 +18,5 @@
 [data-wra="underserved"]{background-color:#ffcaca}
 .studio-open .ward-filter-body{max-height:22vh}
 @media(max-width:650px){.ward-filter{width:170px}.ward-filter-body{max-height:27vh}.studio-open .ward-filter-body{max-height:16vh}}
+[data-wra="htr"],#wra-summary [data-wra="htr"] td{background:#870e25;color:white;font-weight:bold}
+.ward-stats>[data-wra="htr"]{background:#870e25;color:white}

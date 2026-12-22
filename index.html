@@ -47,13 +47,14 @@
         <script src="data/Wards.js"></script>
         <script src="data/CatchmentSummary.js"></script>
         <script src="data/WraSummary.js"></script>
+        <script src="data/HardToReach.js"></script>
         <script src="data/GapLabelPoints.js"></script>
         <script src="js/catchment-scenarios.js?v=20261217-phcc"></script>
         <link rel="stylesheet" href="css/catchments.css?v=20261215-gap-style">
         <script src="data/HealthFacilities.js"></script>
         <script src="js/health-facilities.js"></script>
-        <script src="js/ward-boundaries.js?v=20261217-phcc"></script>
-        <link rel="stylesheet" href="css/ward-boundaries.css?v=20261216-colours">
+        <script src="js/ward-boundaries.js?v=htr1"></script>
+        <link rel="stylesheet" href="css/ward-boundaries.css?v=htr1">
         <script>
         var highlightLayer;
         function highlightFeature(e) {
@@ -731,6 +732,14 @@
         var layer_Wards = createWardBoundaries(map);
         var healthFacilitySources = createHealthFacilities(map);
         var catchmentLayers = createCatchmentScenarios(map);
+        map.createPane('identifiedAreas').style.zIndex=375;
+        map.getPane('identifiedAreas').style.pointerEvents='none';
+        var htrLayer=L.geoJSON(null,{pane:'identifiedAreas',interactive:false,style:{color:'#870e25',weight:2,dashArray:'6 3',fillOpacity:0.25}}).addTo(map);
+        function filterHtr(){
+            const ids=new Set(boundarySelection.ids);
+            htrLayer.clearLayers().addData({type:'FeatureCollection',features:hardToReach.features.filter(f=>!boundarySelection.active||ids.has(f.properties.ward_id))});
+        }
+        map.on('boundaryfilterchange',filterHtr);filterHtr();
         var siteDensity = createSiteDensity(map);
         function legendSymbol(style) {
             var r=style.radius,lo=10-r,hi=10+r,shape=style.shape||'circle';
@@ -739,6 +748,7 @@
             return '<svg class="site-legend-symbol" data-shape="'+shape+'" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" style="vertical-align:middle" fill="'+style.fillColor+'" stroke="'+style.color+'" stroke-width="'+style.weight+'">'+geometry+'</svg> ';
         }
         var overlaysTree = [
+            {label:'<span style="display:inline-block;width:14px;height:11px;background:#870e2540;border:2px dashed #870e25"></span> Hard-to-reach areas',layer:htrLayer},
             siteDensity.tree,
             ...catchmentLayers.tree,
             {label: 'Health facilities', children: healthFacilitySources.map(s=>({label:s.legend,layer:s.layer}))},
@@ -816,6 +826,6 @@
         <link rel="stylesheet" href="css/site-labels.css">
         <script src="js/site-scope.js"></script>
         <script src="js/attribute-studio.js?v=20261215-filters"></script>
-        <script src="js/area-summary.js?v=20261217-phcc"></script>
+        <script src="js/area-summary.js?v=htr1"></script>
     </body>
 </html>

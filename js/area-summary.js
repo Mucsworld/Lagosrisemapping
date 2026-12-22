@@ -11,6 +11,7 @@
     const populationSection=document.createElement('div');
     populationSection.innerHTML='<h3 id="wra-heading">WRA population</h3><div class="summary-table-wrap"><table id="wra-summary"></table></div>';
     panel.querySelector('.catchment-column').append(populationSection);
+    const htrNote=document.createElement('p');populationSection.append(htrNote);
     function renderPopulation(){
         const key=scopeKey(window.boundarySelection);
         const selected=activeScenarios(),whole=n=>n==null?'—':Math.round(n).toLocaleString();
@@ -21,6 +22,10 @@
         if(selected.length)['covered','gap','excess','underserved'].forEach((field,i)=>{
             document.querySelector('#wra-summary tbody').rows[i+1].dataset.wra=field;
         });
+        const htr=document.querySelector('#wra-summary tbody').insertRow();
+        htr.dataset.wra='htr';
+        cell(htr,'Hard-to-reach WRA');cell(htr,htrValue(key));
+        htrNote.textContent=key==='all'?'Identified areas total '+htrValue('source')+' WRA, including '+htrValue('outside')+' outside mapped wards.':'';
     }
     function render(){
         const sel=window.boundarySelection,key=scopeKey(sel),groups=new Map();let total=0;

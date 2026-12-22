@@ -1,3 +1,8 @@
+function htrValue(key){
+    const data=hardToReach.totals[key];
+    if(!data)return '0';
+    return data[1]?Math.round(data[0]).toLocaleString('en-NG'):'No data';
+}
 function countHealthFacilities(ids){
     const selected=ids && new Set(ids);
     return json_HealthFacilities.features.filter(f=>!selected||json_SiteDetails.HealthFacilities[f.properties.fid].wards.some(id=>selected.has(id))).length;
@@ -39,6 +44,8 @@ function createWardBoundaries(map) {
             const v=wraSummary.scenarios[scenario.id].scopes[key];
             for(const [label,field] of [['Catchment population WRA','covered'],['Service-Gap Pop WRA','gap'],['Excess WRA','excess'],['Underserved WRA','underserved']])row(label,whole(v[field]),field);
         }else box.append(safeText('Select PHCC to see coverage.'));
+        row('Hard-to-reach WRA',htrValue(key),'htr');
+        row(p.lga+' LGA · Hard-to-reach WRA',htrValue('lga:'+p.lga),'htr');
         row('Health facilities',countHealthFacilities([p.fid]).toLocaleString());
         return box;
     }
