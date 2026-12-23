@@ -12,9 +12,9 @@
 .ward-stats>div{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:6px;border-bottom:1px solid #deebe5;padding:3px 4px}
 .ward-stats>div span:last-of-type{white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
 .ward-stats .ward-place,.ward-stats small{grid-column:1/-1;overflow-wrap:anywhere}
-.ward-stats small{font:normal 10.5px/1.18 "Arial Narrow",Arial,sans-serif;margin-top:2px;white-space:normal}
+.ward-stats small,#wra-summary small{font:normal 10.5px/1.18 "Arial Narrow",Arial,sans-serif;margin-top:2px;white-space:normal}
 .ward-stats>div:not([data-wra]):nth-child(3),.ward-stats>div:not([data-wra]):nth-child(6){background:#eaf1ed;font-weight:bold;margin-top:5px}
-.ward-stats>[data-wra="facilities"]{background:#e7d9fa}
+[data-wra="facilities"],#wra-summary [data-wra="facilities"] td{background:#e7d9fa}
 [data-wra="covered"]{background-color:#bcebc8}
 [data-wra="gap"]{background-color:#fff09b}
 [data-wra="excess"]{background-color:#bddfff}
@@ -23,3 +23,8 @@
 @media(max-width:650px){.ward-filter{width:170px}.ward-filter-body{max-height:27vh}.studio-open .ward-filter-body{max-height:16vh}}
 [data-wra="htr"],#wra-summary [data-wra="htr"] td{background:#870e25;color:white;font-weight:bold}
 .ward-stats>[data-wra="htr"]{background:#870e25;color:white}
+
+#wra-summary small,#wra-summary strong{display:block;white-space:normal}
+#wra-summary td:first-child{white-space:normal}
+#wra-summary td:last-child{vertical-align:top}
+.area-summary .catchment-column .summary-table-wrap{max-height:none}

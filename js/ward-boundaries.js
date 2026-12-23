@@ -1,3 +1,7 @@
+const wraDefinitions={
+    excess:"WRA within catchment exceeding facility benchmark.",
+    underserved:"WRA with limited family planning access: service gap WRA + excess WRA"
+};
 function htrValue(key){
     const data=hardToReach.totals[key];
     if(!data)return '0';
@@ -25,18 +29,14 @@ function createWardBoundaries(map) {
         const scenario=window.catchmentLayers?.scenarios.find(s=>s.family!=='Other'&&map.hasLayer(s.group));
         const box=document.createElement('div');box.className='ward-stats';
         const title=document.createElement('strong');title.textContent=p.ward+' · '+p.lga+' LGA';box.append(title);
-        const definitions={
-            excess:'WRA within catchment exceeding facility benchmark.',
-            underserved:'WRA with limited healthcare access: service gap WRA + excess WRA',
-            htr:'WRA in areas with significant physical access barriers.'
-        };
+
         function row(name,value,field,place){
             const line=document.createElement('div');
             if(field)line.dataset.wra=field;
             if(place){const heading=safeText(place);heading.className='ward-place';line.append(heading);}
             line.append(safeText(name),safeText(value));
-            if(definitions[field]){
-                const note=document.createElement('small');note.textContent=definitions[field];line.append(note);
+            if(wraDefinitions[field]){
+                const note=document.createElement('small');note.textContent=wraDefinitions[field];line.append(note);
             }
             box.append(line);
         }
