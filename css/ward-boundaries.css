@@ -9,9 +9,12 @@
 .ward-hover{position:absolute;z-index:1100;pointer-events:none;background:white;border:1px solid #b9cfc5;border-radius:7px;box-shadow:0 3px 14px #143a322b;padding:10px}
 .ward-stats{width:270px;max-width:calc(100vw - 70px);font:12px/1.35 Arial,sans-serif;color:#243832}
 .ward-stats strong{display:block;color:#54257c;font-size:14px;margin-bottom:4px}
-.ward-stats>div{display:flex;justify-content:space-between;gap:6px;border-bottom:1px solid #deebe5;padding:3px 4px}
-.ward-stats>div span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
-.ward-stats>div:nth-child(3),.ward-stats>div:nth-child(6){background:#eaf1ed;font-weight:bold;margin-top:5px}
+.ward-stats>div{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:6px;border-bottom:1px solid #deebe5;padding:3px 4px}
+.ward-stats>div span:last-of-type{white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
+.ward-stats .ward-place,.ward-stats small{grid-column:1/-1;overflow-wrap:anywhere}
+.ward-stats small{font:normal 10.5px/1.18 "Arial Narrow",Arial,sans-serif;margin-top:2px;white-space:normal}
+.ward-stats>div:not([data-wra]):nth-child(3),.ward-stats>div:not([data-wra]):nth-child(6){background:#eaf1ed;font-weight:bold;margin-top:5px}
+.ward-stats>[data-wra="facilities"]{background:#e7d9fa}
 [data-wra="covered"]{background-color:#bcebc8}
 [data-wra="gap"]{background-color:#fff09b}
 [data-wra="excess"]{background-color:#bddfff}

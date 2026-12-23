@@ -25,28 +25,38 @@ function createWardBoundaries(map) {
         const scenario=window.catchmentLayers?.scenarios.find(s=>s.family!=='Other'&&map.hasLayer(s.group));
         const box=document.createElement('div');box.className='ward-stats';
         const title=document.createElement('strong');title.textContent=p.ward+' · '+p.lga+' LGA';box.append(title);
-        function row(name,value,field){
+        const definitions={
+            excess:'WRA within catchment exceeding facility benchmark.',
+            underserved:'WRA with limited healthcare access: service gap WRA + excess WRA',
+            htr:'WRA in areas with significant physical access barriers.'
+        };
+        function row(name,value,field,place){
             const line=document.createElement('div');
             if(field)line.dataset.wra=field;
-            line.append(safeText(name),safeText(value));box.append(line);
+            if(place){const heading=safeText(place);heading.className='ward-place';line.append(heading);}
+            line.append(safeText(name),safeText(value));
+            if(definitions[field]){
+                const note=document.createElement('small');note.textContent=definitions[field];line.append(note);
+            }
+            box.append(line);
         }
         row('Ward area',catchmentSummary.scopeAreas[key].toFixed(2)+' km²');
         if(scenario){
             const area=scenario.areas[key];
             row('Catchment / service gap (km²)',scenario.family+' · 2 km');
-            row('Catchment',area.covered.toFixed(2));
-            row('Service gap',area.gap.toFixed(2));
+            row('Catchment',area.covered.toFixed(2)+' km²');
+            row('Service gap',area.gap.toFixed(2)+' km²');
         }
         row('WRA population',scenario?.family||'');
         const whole=n=>Math.round(n).toLocaleString('en-NG');
         row('Total WRA',whole(wraSummary.scopeTotals[key]));
+        row('Health facilities',countHealthFacilities([p.fid]).toLocaleString(),'facilities');
         if(scenario){
             const v=wraSummary.scenarios[scenario.id].scopes[key];
             for(const [label,field] of [['Catchment population WRA','covered'],['Service-Gap Pop WRA','gap'],['Excess WRA','excess'],['Underserved WRA','underserved']])row(label,whole(v[field]),field);
         }else box.append(safeText('Select PHCC to see coverage.'));
-        row('Hard-to-reach WRA',htrValue(key),'htr');
-        row(p.lga+' LGA · Hard-to-reach WRA',htrValue('lga:'+p.lga),'htr');
-        row('Health facilities',countHealthFacilities([p.fid]).toLocaleString());
+        row('Hard-to-reach WRA',htrValue(key),'htr',p.ward+' Ward');
+        row('Hard-to-reach WRA',htrValue('lga:'+p.lga),'htr',p.lga+' LGA');
         return box;
     }
     function hide(){current=null;hover.hidden=true;}
@@ -71,7 +81,7 @@ function createWardBoundaries(map) {
         pane:'wardBoundaries',
         style:{color:'#6b3294',weight:3,opacity:0.9,fillColor:'#af82cf',fillOpacity:0.06},
         onEachFeature(feature,layer){
-            layer.bindPopup(()=>card(feature.properties),{maxWidth:285,maxHeight:300});
+            layer.bindPopup(()=>card(feature.properties),{maxWidth:285,maxHeight:Math.min(510,Math.floor(innerHeight*.72))});
             layer.on('mouseover mousemove',preview);
             layer.on('mouseout remove',hide);
             layer.on('popupopen',()=>{pinned=layer;hide();});
